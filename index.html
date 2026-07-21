@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Center — Product Licensing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14171F; --ink-soft:#1E2230; --paper:#FFFFFF; --mist:#F4F5F7; --line:#E4E6EB;
+    --slate:#5B6472; --slate-light:#9098A6;
+    --signal:#3E63DD; --signal-soft:#EAEEFC;
+    --success:#1A7F5A; --success-soft:#E6F4EE;
+    --amber:#B8790A; --amber-soft:#FBF0DF;
+    --rose:#C4423A; --rose-soft:#FBEAE9;
+    --font-display:'Space Grotesk',sans-serif; --font-body:'Inter',sans-serif; --font-mono:'IBM Plex Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:var(--font-body);background:var(--mist);color:var(--ink);}
+  .app{display:flex;min-height:100vh;}
+
+  .sidebar{width:248px;background:var(--ink);color:#fff;flex-shrink:0;display:flex;flex-direction:column;padding:22px 16px;position:sticky;top:0;height:100vh;}
+  .brand{display:flex;align-items:center;gap:10px;padding:0 8px 22px;border-bottom:1px solid rgba(255,255,255,0.08);margin-bottom:18px;}
+  .brand-mark{width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,var(--signal),#7B8FEA);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;font-size:14px;}
+  .brand-name{font-family:var(--font-display);font-weight:600;font-size:14.5px;letter-spacing:.2px;}
+  .brand-sub{font-size:10.5px;color:var(--slate-light);margin-top:1px;}
+  .crumb{font-size:11px;color:var(--slate-light);padding:0 8px 16px;line-height:1.5;}
+  .crumb b{color:#fff;font-weight:500;}
+  .nav-group-label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--slate-light);padding:14px 12px 6px;}
+  .nav-item{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:8px;color:#C7CBD6;font-size:13.5px;cursor:pointer;transition:background .12s;}
+  .nav-item:hover{background:rgba(255,255,255,0.06);}
+  .nav-item.active{background:var(--signal);color:#fff;}
+  .sidebar-foot{margin-top:auto;padding:12px 8px 0;border-top:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:10px;}
+  .avatar{width:28px;height:28px;border-radius:50%;background:#3A4256;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:600;}
+  .foot-name{font-size:12.5px;font-weight:500;}
+  .foot-role{font-size:10.5px;color:var(--slate-light);}
+
+  .main{flex:1;min-width:0;}
+  .topbar{background:var(--paper);border-bottom:1px solid var(--line);padding:16px 32px;display:flex;align-items:center;justify-content:space-between;}
+  .topbar h1{font-family:var(--font-display);font-size:19px;margin:0;font-weight:600;}
+  .topbar p{margin:2px 0 0;font-size:12.5px;color:var(--slate);}
+  .btn{font-family:var(--font-body);font-size:13px;font-weight:600;padding:9px 16px;border-radius:8px;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:7px;}
+  .btn-primary{background:var(--ink);color:#fff;}
+  .btn-primary:hover{background:var(--ink-soft);}
+  .btn-signal{background:var(--signal);color:#fff;}
+  .btn-signal:hover{background:#3554C4;}
+  .btn-ghost{background:transparent;color:var(--slate);border:1px solid var(--line);}
+  .btn-ghost:hover{background:var(--mist);}
+  .view{padding:28px 32px 60px;}
+  .view[hidden]{display:none;}
+
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:26px;}
+  .stat-card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px;}
+  .stat-label{font-size:12px;color:var(--slate);margin-bottom:8px;}
+  .stat-value{font-family:var(--font-display);font-size:28px;font-weight:600;}
+  .stat-trend{font-size:11.5px;margin-top:6px;color:var(--success);}
+  .stat-trend.warn{color:var(--amber);}
+
+  .panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+  .panel-head{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;}
+  .panel-head h3{margin:0;font-family:var(--font-display);font-size:15px;font-weight:600;}
+  .two-col{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;align-items:start;}
+
+  .activity-row{display:flex;gap:12px;padding:13px 20px;border-bottom:1px solid var(--line);font-size:13px;}
+  .activity-row:last-child{border-bottom:none;}
+  .activity-dot{width:7px;height:7px;border-radius:50%;margin-top:6px;flex-shrink:0;}
+  .activity-time{color:var(--slate-light);font-size:11.5px;}
+
+  table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--slate);padding:12px 20px;border-bottom:1px solid var(--line);background:var(--mist);}
+  td{padding:14px 20px;border-bottom:1px solid var(--line);vertical-align:middle;}
+  tr.clickable{cursor:pointer;}
+  tr.clickable:hover td{background:var(--mist);}
+  .cell-main{font-weight:600;}
+  .cell-sub{color:var(--slate);font-size:12px;margin-top:2px;}
+
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:99px;}
+  .pill .dot{width:6px;height:6px;border-radius:50%;}
+  .pill-active{background:var(--success-soft);color:var(--success);} .pill-active .dot{background:var(--success);}
+  .pill-trial{background:var(--signal-soft);color:var(--signal);} .pill-trial .dot{background:var(--signal);}
+  .pill-expiring{background:var(--amber-soft);color:var(--amber);} .pill-expiring .dot{background:var(--amber);}
+  .pill-revoked{background:var(--rose-soft);color:var(--rose);} .pill-revoked .dot{background:var(--rose);}
+
+  .toolbar{display:flex;gap:10px;margin-bottom:18px;align-items:center;}
+  .search{flex:1;max-width:320px;padding:9px 13px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:var(--paper);}
+  .filter-chip{padding:7px 13px;border-radius:8px;border:1px solid var(--line);background:var(--paper);font-size:12.5px;color:var(--slate);cursor:pointer;}
+  .filter-chip.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+  .key-card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:linear-gradient(180deg,#FBFBFC,var(--paper));position:relative;overflow:hidden;}
+  .key-card::before,.key-card::after{content:"";position:absolute;width:16px;height:16px;background:var(--mist);border:1px solid var(--line);border-radius:50%;top:50%;transform:translateY(-50%);}
+  .key-card::before{left:-8px;} .key-card::after{right:-8px;}
+  .key-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .key-product{font-size:12.5px;font-weight:600;color:var(--slate);}
+  .key-value{font-family:var(--font-mono);font-size:17px;letter-spacing:1.5px;font-weight:500;display:flex;align-items:center;gap:10px;}
+  .copy-btn{background:none;border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;color:var(--slate);font-family:var(--font-body);}
+  .copy-btn:hover{background:var(--mist);}
+  .key-meta{display:flex;gap:18px;margin-top:12px;font-size:11.5px;color:var(--slate);}
+
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);}
+  .toggle-row:last-child{border-bottom:none;}
+  .toggle-name{font-size:13.5px;font-weight:600;}
+  .toggle-desc{font-size:11.5px;color:var(--slate);margin-top:2px;}
+  .switch{position:relative;width:38px;height:22px;flex-shrink:0;}
+  .switch input{opacity:0;width:0;height:0;}
+  .slider{position:absolute;inset:0;background:var(--line);border-radius:99px;cursor:pointer;transition:.15s;}
+  .slider::before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s;}
+  input:checked + .slider{background:var(--success);}
+  input:checked + .slider::before{transform:translateX(16px);}
+
+  .slideover-overlay{position:fixed;inset:0;background:rgba(20,23,31,0.4);display:flex;justify-content:flex-end;z-index:50;}
+  .slideover-overlay[hidden]{display:none;}
+  .slideover{width:480px;max-width:92vw;background:var(--paper);height:100%;overflow-y:auto;box-shadow:-8px 0 24px rgba(0,0,0,0.12);}
+  .slideover-head{padding:22px 26px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;}
+  .slideover-head h2{margin:0 0 4px;font-family:var(--font-display);font-size:19px;}
+  .slideover-head p{margin:0;font-size:12.5px;color:var(--slate);}
+  .close-x{background:none;border:none;font-size:20px;cursor:pointer;color:var(--slate);}
+  .slideover-body{padding:22px 26px;display:flex;flex-direction:column;gap:18px;}
+  .field-label{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--slate-light);margin-bottom:6px;}
+
+  .modal-overlay{position:fixed;inset:0;background:rgba(20,23,31,0.45);display:flex;align-items:center;justify-content:center;z-index:60;}
+  .modal-overlay[hidden]{display:none;}
+  .modal{width:440px;max-width:92vw;background:var(--paper);border-radius:14px;overflow:hidden;}
+  .modal-head{padding:20px 24px;border-bottom:1px solid var(--line);}
+  .modal-head h3{margin:0;font-family:var(--font-display);font-size:16.5px;}
+  .modal-head p{margin:4px 0 0;font-size:12px;color:var(--slate);}
+  .modal-body{padding:20px 24px;display:flex;flex-direction:column;gap:14px;}
+  select,input{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font-size:13px;font-family:var(--font-body);background:#fff;}
+  .modal-foot{padding:16px 24px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;}
+  .result-box{display:none;background:var(--ink);border-radius:10px;padding:16px 18px;margin-top:4px;}
+  .result-box.show{display:block;}
+  .result-box .key-value{color:#fff;font-size:17px;}
+  .result-box .copy-btn{border-color:rgba(255,255,255,0.25);color:#C7CBD6;}
+
+  .product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .product-card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px;}
+  .product-card h4{margin:0 0 4px;font-family:var(--font-display);font-size:15px;}
+  .product-tag{display:inline-block;font-size:10.5px;font-weight:600;color:var(--signal);background:var(--signal-soft);padding:3px 8px;border-radius:6px;margin-bottom:10px;}
+  .product-card p{font-size:12.5px;color:var(--slate);margin:0 0 14px;line-height:1.5;min-height:52px;}
+  .product-stats{display:flex;gap:20px;font-size:12px;color:var(--slate);border-top:1px solid var(--line);padding-top:12px;}
+  .product-stats b{color:var(--ink);display:block;font-size:14px;font-family:var(--font-display);}
+
+  .flow{display:flex;align-items:center;gap:0;margin:18px 0 28px;overflow-x:auto;padding-bottom:6px;}
+  .flow-box{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:150px;text-align:center;flex-shrink:0;}
+  .flow-box .t{font-weight:600;font-size:13px;}
+  .flow-box .s{font-size:11px;color:var(--slate);margin-top:3px;}
+  .flow-arrow{flex-shrink:0;width:42px;height:2px;background:var(--line);position:relative;margin:0 4px;}
+  .flow-arrow::after{content:"";position:absolute;right:0;top:-4px;border:5px solid transparent;border-left-color:var(--slate-light);}
+  .code-block{background:var(--ink);color:#D6DAE6;font-family:var(--font-mono);font-size:12.5px;border-radius:10px;padding:18px 20px;line-height:1.65;overflow-x:auto;white-space:pre;}
+  .code-label{font-size:11px;color:var(--slate);text-transform:uppercase;letter-spacing:.05em;margin:20px 0 8px;font-weight:600;}
+  .note{background:var(--signal-soft);border:1px solid #D3DBF7;border-radius:10px;padding:14px 18px;font-size:13px;color:#2A3E8F;line-height:1.5;margin-bottom:18px;}
+
+  /* ---- BC Wizard preview (deliberately different visual system — it lives inside Business Central) ---- */
+  .bc-shell{background:#FAF9F8;border:1px solid #E1DFDD;border-radius:10px;overflow:hidden;font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:#201F1E;}
+  .bc-topstrip{background:#242424;color:#fff;font-size:11.5px;padding:7px 18px;display:flex;justify-content:space-between;}
+  .bc-cmdbar{background:#FFFFFF;border-bottom:1px solid #E1DFDD;padding:10px 22px;font-size:12.5px;color:#605E5C;}
+  .bc-cmdbar b{color:#201F1E;}
+  .bc-body{padding:32px 40px;max-width:640px;margin:0 auto;}
+  .bc-title{font-size:22px;font-weight:600;margin:0 0 4px;}
+  .bc-subtitle{font-size:13px;color:#605E5C;margin:0 0 26px;line-height:1.5;}
+  .bc-field-label{font-size:13px;font-weight:600;margin-bottom:6px;display:block;}
+  .bc-input{width:100%;padding:8px 10px;border:1px solid #8A8886;border-radius:2px;font-size:14px;font-family:'Segoe UI',Tahoma,Arial,sans-serif;}
+  .bc-input:focus{outline:2px solid #0078D4;outline-offset:-1px;border-color:#0078D4;}
+  .bc-btn{background:#0078D4;color:#fff;border:none;border-radius:2px;padding:8px 20px;font-size:14px;font-weight:600;cursor:pointer;margin-top:14px;}
+  .bc-btn:hover{background:#106EBE;}
+  .bc-demo-hint{font-size:12px;color:#605E5C;margin-top:10px;}
+  .bc-demo-hint button{background:none;border:none;color:#0078D4;font-size:12px;cursor:pointer;padding:0;text-decoration:underline;margin-right:10px;}
+  .bc-result{margin-top:28px;border-top:1px solid #E1DFDD;padding-top:22px;display:none;}
+  .bc-result.show{display:block;}
+  .bc-result-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+  .bc-org{font-size:16px;font-weight:600;}
+  .bc-org-sub{font-size:12px;color:#605E5C;}
+  .bc-status-pill{font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:99px;}
+  .bc-feature-row{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid #E1DFDD;border-radius:4px;margin-bottom:8px;background:#fff;}
+  .bc-feature-name{font-size:13.5px;font-weight:600;}
+  .bc-feature-desc{font-size:11.5px;color:#605E5C;margin-top:1px;}
+  .bc-feature-locked{background:#FAF9F8;}
+  .bc-feature-locked .bc-feature-name, .bc-feature-locked .bc-feature-desc{color:#A19F9D;}
+  .bc-included{font-size:12px;font-weight:600;color:#107C10;display:flex;align-items:center;gap:5px;}
+  .bc-configure{font-size:12px;font-weight:600;color:#0078D4;background:none;border:1px solid #0078D4;border-radius:2px;padding:5px 12px;cursor:pointer;}
+  .bc-notincluded{font-size:11.5px;color:#A19F9D;}
+  .bc-error{background:#FDE7E9;border:1px solid #F1707B;color:#A80000;padding:12px 16px;border-radius:4px;font-size:13px;margin-top:20px;}
+  .bc-spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,0.4);border-top-color:#fff;border-radius:50%;display:inline-block;animation:spin .7s linear infinite;vertical-align:-3px;margin-right:8px;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">L</div>
+      <div><div class="brand-name">LicenseOps</div><div class="brand-sub">Invoicing &amp; Admin Suite</div></div>
+    </div>
+    <div class="crumb">Invoicing Tool &nbsp;▸&nbsp; <b>Admin Center</b><br>Internal Product Licensing</div>
+
+    <div class="nav-group-label">Admin Center</div>
+    <div class="nav-item active" data-view="dashboard">▣ &nbsp;Dashboard</div>
+    <div class="nav-item" data-view="clients">◈ &nbsp;Clients</div>
+    <div class="nav-item" data-view="products">▤ &nbsp;Products</div>
+    <div class="nav-item" data-view="keys">⚿ &nbsp;License Keys</div>
+    <div class="nav-item" data-view="api">⇄ &nbsp;API &amp; Validation</div>
+
+    <div class="nav-group-label">Client Experience</div>
+    <div class="nav-item" data-view="wizard">◧ &nbsp;BC ISV Wizard Preview</div>
+
+    <div class="nav-group-label">Invoicing Tool</div>
+    <div class="nav-item">✎ &nbsp;Vendor Licenses</div>
+    <div class="nav-item">▦ &nbsp;Invoices</div>
+
+    <div class="sidebar-foot">
+      <div class="avatar">JD</div>
+      <div><div class="foot-name">Jamie Dutton</div><div class="foot-role">Ops Admin</div></div>
+    </div>
+  </aside>
+
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <div class="view" id="view-dashboard">
+      <div class="topbar" style="margin:-28px -32px 28px;">
+        <div><h1>Dashboard</h1><p>Overview of client product licenses across the OpsTerra suite</p></div>
+        <button class="btn btn-signal" onclick="openModal()">+ Generate License Key</button>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-label">Total Clients</div><div class="stat-value">4</div><div class="stat-trend">+1 this month</div></div>
+        <div class="stat-card"><div class="stat-label">Active License Keys</div><div class="stat-value">3</div><div class="stat-trend">1 needs renewal</div></div>
+        <div class="stat-card"><div class="stat-label">Products in Suite</div><div class="stat-value">6</div><div class="stat-trend">All GA</div></div>
+        <div class="stat-card"><div class="stat-label">Expiring in 30 Days</div><div class="stat-value">1</div><div class="stat-trend warn">Needs renewal outreach</div></div>
+      </div>
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-head"><h3>Recent Activity</h3><span style="font-size:12px;color:var(--slate);">Last 7 days</span></div>
+          <div class="activity-row"><div class="activity-dot" style="background:var(--success);"></div><div>License key generated for <b>Contoso Manufacturing</b><div class="activity-time">2 hours ago</div></div></div>
+          <div class="activity-row"><div class="activity-dot" style="background:var(--signal);"></div><div><b>AI Chat</b> enabled for Adventure Works<div class="activity-time">Yesterday, 4:12 PM</div></div></div>
+          <div class="activity-row"><div class="activity-dot" style="background:var(--amber);"></div><div><b>Fabrikam Supply Co.</b> license expiring in 6 days<div class="activity-time">Yesterday, 9:00 AM</div></div></div>
+          <div class="activity-row"><div class="activity-dot" style="background:var(--rose);"></div><div>License revoked for <b>Northwind Traders</b><div class="activity-time">3 days ago</div></div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Clients per Product</h3></div>
+          <div style="padding:20px;display:flex;flex-direction:column;gap:14px;" id="dash-product-bars"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLIENTS -->
+    <div class="view" id="view-clients" hidden>
+      <div class="topbar" style="margin:-28px -32px 28px;">
+        <div><h1>Clients</h1><p>Every client with an OpsTerra license</p></div>
+        <button class="btn btn-primary" onclick="alert('Mockup only — this would open a New Client form.')">+ New Client</button>
+      </div>
+      <div class="toolbar">
+        <input class="search" placeholder="Search clients...">
+        <div class="filter-chip active">All</div>
+        <div class="filter-chip">Active</div>
+        <div class="filter-chip">Expiring soon</div>
+      </div>
+      <div class="panel">
+        <table>
+          <thead><tr><th>Client</th><th>Contact</th><th>Products Enabled</th><th>Status</th><th>Expires</th></tr></thead>
+          <tbody id="clients-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PRODUCTS -->
+    <div class="view" id="view-products" hidden>
+      <div class="topbar" style="margin:-28px -32px 28px;">
+        <div><h1>Products</h1><p>The OpsTerra apps clients can be licensed for</p></div>
+        <button class="btn btn-primary" onclick="alert('Mockup only — this would open a New Product form.')">+ New Product</button>
+      </div>
+      <div class="product-grid" id="products-grid"></div>
+    </div>
+
+    <!-- LICENSE KEYS -->
+    <div class="view" id="view-keys" hidden>
+      <div class="topbar" style="margin:-28px -32px 28px;">
+        <div><h1>License Keys</h1><p>One key per client — toggle which products each key unlocks</p></div>
+        <button class="btn btn-signal" onclick="openModal()">+ Generate License Key</button>
+      </div>
+      <div class="toolbar">
+        <input class="search" placeholder="Search by client or key...">
+        <div class="filter-chip active">All</div>
+        <div class="filter-chip">Active</div>
+        <div class="filter-chip">Trial</div>
+        <div class="filter-chip">Expiring</div>
+        <div class="filter-chip">Revoked</div>
+      </div>
+      <div class="panel">
+        <table>
+          <thead><tr><th>License Key</th><th>Client</th><th>Products Enabled</th><th>Status</th><th>Expires</th></tr></thead>
+          <tbody id="keys-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- API & VALIDATION -->
+    <div class="view" id="view-api" hidden>
+      <div class="topbar" style="margin:-28px -32px 28px;"><div><h1>API &amp; Validation</h1><p>How the BC ISV Wizard checks a license key against this system</p></div></div>
+      <div class="note">One license key per client. The wizard sends the key to us once; we respond with the client's status and exactly which of the 6 products are turned on. The extension caches that response locally and re-checks on an interval.</div>
+      <div class="flow">
+        <div class="flow-box"><div class="t">ISV Wizard</div><div class="s">Inside client's BC tenant</div></div>
+        <div class="flow-arrow"></div>
+        <div class="flow-box"><div class="t">Validation API</div><div class="s">POST /v1/license/validate</div></div>
+        <div class="flow-arrow"></div>
+        <div class="flow-box"><div class="t">License Store</div><div class="s">This Admin Center's DB</div></div>
+        <div class="flow-arrow"></div>
+        <div class="flow-box"><div class="t">Response</div><div class="s">status + entitled products</div></div>
+      </div>
+      <div class="panel" style="padding:24px;">
+        <div class="code-label">Request — sent when the wizard loads, then every 24h</div>
+        <div class="code-block">POST https://licenseops.ourcompany.com/api/v1/license/validate
+Authorization: Bearer &lt;SUITE_API_KEY&gt;
+Content-Type: application/json
+
+{
+  "licenseKey": "CTS-7K2M-9XQP-4LTN",
+  "tenantId": "contoso.onmicrosoft.com"
+}</div>
+        <div class="code-label">Response</div>
+        <div class="code-block">{
+  "valid": true,
+  "status": "active",
+  "client": "Contoso Manufacturing",
+  "expiresAt": "2027-01-15",
+  "seatsAllowed": 25,
+  "products": {
+    "importTool": true,
+    "customFieldBuilder": true,
+    "errorHandlerCallstack": false,
+    "savedSearches": true,
+    "updatePostingDate": false,
+    "aiChat": false
+  },
+  "gracePeriodDays": 7
+}</div>
+        <div class="code-label">Design notes for the team</div>
+        <div style="font-size:13px;color:var(--slate);line-height:1.7;">
+          • <b>Suite API Key</b> is baked into the extension once and authenticates the app itself, not the customer.<br>
+          • <b>License Key</b> is client-level — one key controls every product a client can see in the wizard.<br>
+          • The <b>products</b> object is the single source of truth the wizard uses to show a feature as "Included" vs. "Not included" — flip a toggle here, the wizard reflects it on its next check-in.<br>
+          • <b>gracePeriodDays</b> lets the wizard keep working briefly if the tenant can't reach us, using the last cached response.<br>
+          • Worth agreeing on: how fast a revoke should take effect (instant re-check vs. next scheduled check-in).
+        </div>
+      </div>
+    </div>
+
+    <!-- BC WIZARD PREVIEW -->
+    <div class="view" id="view-wizard" hidden>
+      <div class="topbar" style="margin:-28px -32px 28px;"><div><h1>BC ISV Wizard Preview</h1><p>What the client sees inside Business Central when they enter their license key</p></div></div>
+      <div class="bc-shell">
+        <div class="bc-topstrip"><span>Business Central</span><span>Contoso Manufacturing (Sandbox)</span></div>
+        <div class="bc-cmdbar">Setup &amp; Extensions &nbsp;›&nbsp; <b>OpsTerra Suite Setup</b> &nbsp;›&nbsp; ISV Wizard</div>
+        <div class="bc-body">
+          <h2 class="bc-title">OpsTerra ISV Wizard</h2>
+          <p class="bc-subtitle">Enter your OpsTerra license key to activate the products included in your subscription. You only need to do this once per environment.</p>
+
+          <label class="bc-field-label">License key</label>
+          <input class="bc-input" id="wizard-key-input" placeholder="e.g. CTS-7K2M-9XQP-4LTN">
+          <div class="bc-demo-hint">
+            Try a sample key:
+            <button onclick="fillWizardKey('CTS-7K2M-9XQP-4LTN')">Contoso (active)</button>
+            <button onclick="fillWizardKey('FAB-5J8Q-2M4B-K7QX')">Fabrikam (expiring)</button>
+            <button onclick="fillWizardKey('NWT-3B9K-XQ2M-77PL')">Northwind (revoked)</button>
+          </div>
+          <button class="bc-btn" id="wizard-activate-btn" onclick="activateWizard()">Activate</button>
+
+          <div class="bc-error" id="wizard-error" style="display:none;"></div>
+
+          <div class="bc-result" id="wizard-result">
+            <div class="bc-result-head">
+              <div><div class="bc-org" id="wizard-org">—</div><div class="bc-org-sub" id="wizard-org-sub">—</div></div>
+              <span class="bc-status-pill" id="wizard-status-pill">—</span>
+            </div>
+            <div id="wizard-features"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Client / license key slide-over -->
+<div class="slideover-overlay" id="slideover" hidden>
+  <div class="slideover">
+    <div class="slideover-head">
+      <div><h2 id="so-name">Client</h2><p id="so-sub">Client detail</p></div>
+      <button class="close-x" onclick="closeSlideover()">✕</button>
+    </div>
+    <div class="slideover-body" id="so-body"></div>
+  </div>
+</div>
+
+<!-- Generate key modal -->
+<div class="modal-overlay" id="modal" hidden>
+  <div class="modal">
+    <div class="modal-head"><h3>Generate License Key</h3><p>Creates one license key for a client. Enable products afterward from the License Keys page.</p></div>
+    <div class="modal-body">
+      <div>
+        <div class="field-label">Client</div>
+        <select id="gen-client">
+          <option>Contoso Manufacturing</option>
+          <option>Fabrikam Supply Co.</option>
+          <option>Northwind Traders</option>
+          <option>Adventure Works</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:12px;">
+        <div style="flex:1;"><div class="field-label">Seats</div><input id="gen-seats" type="number" value="10"></div>
+        <div style="flex:1;"><div class="field-label">Expires</div><input id="gen-expires" type="date" value="2027-01-15"></div>
+      </div>
+      <div class="result-box" id="gen-result">
+        <div class="key-top"><span class="key-product" style="color:#9AA4C0;">Generated Key</span></div>
+        <div class="key-value"><span id="gen-key-value">—</span><button class="copy-btn" onclick="copyKey()">Copy</button></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-signal" onclick="generateKey()">Generate</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const productList = [
+  {id:"importTool", name:"Import Tool", desc:"Bulk-import records from CSV/Excel into any BC table with field mapping."},
+  {id:"customFieldBuilder", name:"Custom Field Builder", desc:"Add custom fields to standard BC pages without writing AL extensions."},
+  {id:"errorHandlerCallstack", name:"Error Handler Callstack", desc:"Surfaces readable error traces for support and troubleshooting."},
+  {id:"savedSearches", name:"Saved Searches", desc:"Save and share filtered list views across the team."},
+  {id:"updatePostingDate", name:"Update Posting Date", desc:"Bulk-correct posting dates across journals and ledger entries."},
+  {id:"aiChat", name:"AI Chat", desc:"Natural-language assistant for querying BC data and workflows."},
+];
+
+const clients = [
+  {name:"Contoso Manufacturing", contact:"Priya Anand", key:"CTS-7K2M-9XQP-4LTN", status:"active", seats:25, expires:"2027-01-15",
+    products:{importTool:true, customFieldBuilder:true, errorHandlerCallstack:false, savedSearches:true, updatePostingDate:false, aiChat:false}},
+  {name:"Fabrikam Supply Co.", contact:"Dan Novak", key:"FAB-5J8Q-2M4B-K7QX", status:"expiring", seats:15, expires:"2026-07-27",
+    products:{importTool:true, customFieldBuilder:false, errorHandlerCallstack:true, savedSearches:false, updatePostingDate:false, aiChat:false}},
+  {name:"Northwind Traders", contact:"Helena Roy", key:"NWT-3B9K-XQ2M-77PL", status:"revoked", seats:8, expires:"2026-06-01",
+    products:{importTool:true, customFieldBuilder:false, errorHandlerCallstack:false, savedSearches:false, updatePostingDate:false, aiChat:false}},
+  {name:"Adventure Works", contact:"Sam Whitfield", key:"ADV-9K7Q-X91L-T2M4", status:"trial", seats:5, expires:"2026-08-20",
+    products:{importTool:false, customFieldBuilder:false, errorHandlerCallstack:false, savedSearches:true, updatePostingDate:false, aiChat:true}},
+];
+
+const statusMeta = {
+  active:{label:"Active", cls:"pill-active"},
+  trial:{label:"Trial", cls:"pill-trial"},
+  expiring:{label:"Expiring Soon", cls:"pill-expiring"},
+  revoked:{label:"Revoked", cls:"pill-revoked"},
+};
+function pill(status){ const m = statusMeta[status]; return `<span class="pill ${m.cls}"><span class="dot"></span>${m.label}</span>`; }
+function enabledCount(c){ return Object.values(c.products).filter(Boolean).length; }
+
+// Nav switching
+document.querySelectorAll('.nav-item[data-view]').forEach(item=>{
+  item.addEventListener('click', ()=>{
+    document.querySelectorAll('.nav-item[data-view]').forEach(i=>i.classList.remove('active'));
+    item.classList.add('active');
+    document.querySelectorAll('.view').forEach(v=>v.hidden = true);
+    document.getElementById('view-'+item.dataset.view).hidden = false;
+  });
+});
+
+// Dashboard bars
+const dashBars = document.getElementById('dash-product-bars');
+productList.forEach(p=>{
+  const count = clients.filter(c=>c.products[p.id] && c.status!=='revoked').length;
+  const pct = Math.round((count/clients.length)*100);
+  const row = document.createElement('div');
+  row.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;"><span>${p.name}</span><b>${count}</b></div><div style="background:var(--mist);height:6px;border-radius:4px;"><div style="width:${pct}%;height:100%;background:var(--signal);border-radius:4px;"></div></div>`;
+  dashBars.appendChild(row);
+});
+
+// Clients table
+const clientsBody = document.getElementById('clients-tbody');
+clients.forEach((c, idx)=>{
+  const tr = document.createElement('tr');
+  tr.className = 'clickable';
+  tr.onclick = ()=>openClient(idx);
+  tr.innerHTML = `
+    <td><div class="cell-main">${c.name}</div></td>
+    <td>${c.contact}</td>
+    <td>${enabledCount(c)} of ${productList.length}</td>
+    <td>${pill(c.status)}</td>
+    <td>${c.expires}</td>
+  `;
+  clientsBody.appendChild(tr);
+});
+
+// Products grid
+const productsGrid = document.getElementById('products-grid');
+productList.forEach(p=>{
+  const count = clients.filter(c=>c.products[p.id]).length;
+  const div = document.createElement('div');
+  div.className = 'product-card';
+  div.innerHTML = `
+    <span class="product-tag">General availability</span>
+    <h4>${p.name}</h4>
+    <p>${p.desc}</p>
+    <div class="product-stats"><div><b>${count}</b>Clients enabled</div></div>
+  `;
+  productsGrid.appendChild(div);
+});
+
+// License keys table
+const keysBody = document.getElementById('keys-tbody');
+clients.forEach((c, idx)=>{
+  const tr = document.createElement('tr');
+  tr.className = 'clickable';
+  tr.onclick = ()=>openClient(idx);
+  tr.innerHTML = `
+    <td><span class="key-value" style="font-size:13px;">${c.key}</span></td>
+    <td>${c.name}</td>
+    <td>${enabledCount(c)} of ${productList.length}</td>
+    <td>${pill(c.status)}</td>
+    <td>${c.expires}</td>
+  `;
+  keysBody.appendChild(tr);
+});
+
+// Slide-over: license key + product toggles
+function openClient(idx){
+  const c = clients[idx];
+  document.getElementById('so-name').textContent = c.name;
+  document.getElementById('so-sub').textContent = `Primary contact: ${c.contact}`;
+  const body = document.getElementById('so-body');
+  body.innerHTML = `
+    <div class="key-card">
+      <div class="key-top"><span class="key-product">License Key</span>${pill(c.status)}</div>
+      <div class="key-value"><span>${c.key}</span><button class="copy-btn" onclick="navigator.clipboard.writeText('${c.key}')">Copy</button></div>
+      <div class="key-meta"><span>${c.seats} seats</span><span>Expires ${c.expires}</span></div>
+    </div>
+    <div>
+      <div class="field-label" style="margin-bottom:10px;">Products enabled on this key</div>
+      <div id="so-toggles"></div>
+    </div>
+    <button class="btn btn-signal" onclick="alert('Mockup only — this would save the toggle changes to ${c.name}\\'s license.')">Save Changes</button>
+  `;
+  const toggles = document.getElementById('so-toggles');
+  productList.forEach(p=>{
+    const row = document.createElement('div');
+    row.className = 'toggle-row';
+    row.innerHTML = `
+      <div><div class="toggle-name">${p.name}</div><div class="toggle-desc">${p.desc}</div></div>
+      <label class="switch"><input type="checkbox" ${c.products[p.id] ? 'checked' : ''} onchange="c_setProduct('${c.key}','${p.id}', this.checked)"><span class="slider"></span></label>
+    `;
+    toggles.appendChild(row);
+  });
+  document.getElementById('slideover').hidden = false;
+}
+function c_setProduct(key, productId, val){
+  const c = clients.find(c=>c.key===key);
+  if(c) c.products[productId] = val;
+}
+function closeSlideover(){ document.getElementById('slideover').hidden = true; }
+
+// Generate key modal
+function openModal(){ document.getElementById('modal').hidden = false; document.getElementById('gen-result').classList.remove('show'); }
+function closeModal(){ document.getElementById('modal').hidden = true; }
+function generateKey(){
+  const client = document.getElementById('gen-client').value;
+  const prefix = client.slice(0,3).toUpperCase();
+  const seg = ()=>Math.random().toString(36).slice(2,6).toUpperCase();
+  const key = `${prefix}-${seg()}-${seg()}-${seg()}`;
+  document.getElementById('gen-key-value').textContent = key;
+  document.getElementById('gen-result').classList.add('show');
+}
+function copyKey(){ navigator.clipboard.writeText(document.getElementById('gen-key-value').textContent); }
+
+// BC Wizard preview
+function fillWizardKey(key){ document.getElementById('wizard-key-input').value = key; }
+function activateWizard(){
+  const input = document.getElementById('wizard-key-input').value.trim();
+  const btn = document.getElementById('wizard-activate-btn');
+  const errorBox = document.getElementById('wizard-error');
+  const resultBox = document.getElementById('wizard-result');
+  errorBox.style.display = 'none';
+  resultBox.classList.remove('show');
+  if(!input){ errorBox.textContent = 'Enter a license key to continue.'; errorBox.style.display = 'block'; return; }
+
+  const original = btn.textContent;
+  btn.innerHTML = '<span class="bc-spinner"></span>Validating...';
+  btn.disabled = true;
+
+  setTimeout(()=>{
+    btn.textContent = original; btn.disabled = false;
+    const c = clients.find(c=>c.key.toLowerCase() === input.toLowerCase());
+    if(!c){
+      errorBox.textContent = 'This license key was not recognized. Check the key and try again, or contact OpsTerra support.';
+      errorBox.style.display = 'block';
+      return;
+    }
+    if(c.status === 'revoked'){
+      errorBox.textContent = 'This license key is no longer active. Contact your OpsTerra account manager to reinstate it.';
+      errorBox.style.display = 'block';
+      return;
+    }
+    document.getElementById('wizard-org').textContent = c.name;
+    document.getElementById('wizard-org-sub').textContent = `${c.seats} seats · expires ${c.expires}`;
+    const pillEl = document.getElementById('wizard-status-pill');
+    const meta = statusMeta[c.status];
+    pillEl.textContent = meta.label;
+    pillEl.style.background = getComputedStyle(document.documentElement).getPropertyValue('--'+(c.status==='active'?'success-soft':c.status==='trial'?'signal-soft':'amber-soft'));
+    pillEl.style.color = getComputedStyle(document.documentElement).getPropertyValue('--'+(c.status==='active'?'success':c.status==='trial'?'signal':'amber'));
+
+    const featuresEl = document.getElementById('wizard-features');
+    featuresEl.innerHTML = productList.map(p=>{
+      const on = c.products[p.id];
+      return `
+        <div class="bc-feature-row ${on ? '' : 'bc-feature-locked'}">
+          <div><div class="bc-feature-name">${p.name}</div><div class="bc-feature-desc">${p.desc}</div></div>
+          ${on
+            ? `<div style="display:flex;align-items:center;gap:10px;"><span class="bc-included">✓ Included</span><button class="bc-configure" onclick="alert('Mockup only — this would open ${p.name} setup.')">Configure</button></div>`
+            : `<span class="bc-notincluded">Not included · contact your account manager</span>`}
+        </div>`;
+    }).join('');
+    resultBox.classList.add('show');
+  }, 900);
+}
+</script>
+</body>
+</html>
